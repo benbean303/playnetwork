@@ -41,7 +41,7 @@ class Room extends pc.EventHandler {
         this.users = new Map();
         this.networkEntities = new NetworkEntities();
 
-        this._hierarchyHandler = pc.app.loader.getHandler('hierarchy');
+        this._hierarchyHandler = (pc.app || pc.AppBase.getApplication()).loader.getHandler('hierarchy');
 
         this.root = null;
         this.latency = 0;
@@ -105,7 +105,7 @@ class Room extends pc.EventHandler {
         entity.enabled = false;
 
         for (const [parentId, id] of parentIndex) {
-            const parent = pc.app.root.findByGuid(parentId);
+            const parent = (pc.app || pc.AppBase.getApplication()).root.findByGuid(parentId);
             const child = entity.getGuid() === id ? entity : entity.findByGuid(id);
 
             if (!parent) {

@@ -44,14 +44,14 @@ class Levels {
         sceneRegistryItem._loading = false;
 
         return new Promise((resolve) => {
-            this._loadSceneHierarchy.call(pc.app.scenes, sceneRegistryItem, room, () => {
-                pc.app.scenes.loadSceneSettings(sceneRegistryItem, resolve);
+            this._loadSceneHierarchy.call((pc.app || pc.AppBase.getApplication()).scenes, sceneRegistryItem, room, () => {
+                (pc.app || pc.AppBase.getApplication()).scenes.loadSceneSettings(sceneRegistryItem, resolve);
             });
         });
     }
 
     _getEditorSceneData(sceneId, callback) {
-        pc.app.loader._handlers.scene.load(sceneId.toString(), (err, scene) => {
+        (pc.app || pc.AppBase.getApplication()).loader._handlers.scene.load(sceneId.toString(), (err, scene) => {
             if (err) {
                 console.error(err);
                 return;
