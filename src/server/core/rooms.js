@@ -33,8 +33,17 @@ class Rooms extends pc.EventHandler {
             if (!data?.levelId) return callback(new Error('No levelId provided'));
             if (!(await levels.has(data?.levelId))) return callback(new Error('Level not found'));
 
-            const room = await this.create(data.levelId, data.tickrate);
-            callback(null, room.id);
+            // Without this try/catch a throw inside create()/room.initialize()
+            // rejects the async handler and the callback NEVER fires, so the
+            // client's createRoom() callback hangs forever — presenting as
+            // "the Create button does nothing". Report the error instead.
+            try {
+                const room = await this.create(data.levelId, data.tickrate);
+                callback(null, room.id);
+            } catch (err) {
+                console.error('[rooms] room creation failed:', err);
+                callback(err instanceof Error ? err : new Error(String(err)));
+            }
         });
 
         pn.on('_room:join', async (sender, id, callback) => {

@@ -116,7 +116,11 @@ const componentsSchema = {
         asset: valueToRaw.asset,
         renderAsset: valueToRaw.asset,
         linearOffset: valueToRaw.vec3,
-        angularOffset: valueToRaw.vec3,
+        // `angularOffset` is a Quat on the PlayCanvas CollisionComponentData
+        // ({ x, y, z, w }), not a Vec3. Serializing via vec3 silently drops
+        // the w component, leaving the client with an invalid quaternion —
+        // ragdoll limb capsules end up unrotated when spawned via PlayNetwork.
+        angularOffset: valueToRaw.vec4,
     },
     screen: {
         enabled: null,
