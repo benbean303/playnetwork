@@ -110,8 +110,8 @@ class ServerAssets {
                 data = buffer.buffer.slice(buffer.byteOffset, buffer.byteOffset + buffer.byteLength);
             }
 
-            const resource = handler.open(absolutePath, data, asset);
-            if (handler.patch) handler.patch(asset, resource);
+            const resource = await this._parse(handler, absolutePath, data, asset);
+            if (handler.patch) handler.patch(asset, app.assets);
 
             asset.resource = resource;
             asset.loaded = true;
@@ -119,6 +119,26 @@ class ServerAssets {
         } catch (err) {
             console.error(`Failed to load server asset file ${absolutePath}`, err);
         }
+    }
+
+    // PlayCanvas 2.x moved model/container parsing out of handler.open():
+    // open() now returns the raw data unless the parser implements open(), and
+    // the real work happens in the parser's parse(), normally reached via
+    // load() + an HTTP fetch. Pick the parser the handler would use for this
+    // file and feed it the bytes read from disk.
+    _parse(handler, absolutePath, data, asset) {
+        const parser = handler._selectParser?.(handler._makeContext(absolutePath, asset));
+
+        if (!parser?.parse) {
+            return handler.open(absolutePath, data, asset);
+        }
+
+        return new Promise((resolve, reject) => {
+            parser.parse(data, (err, resource) => {
+                if (err) reject(err instanceof Error ? err : new Error(String(err)));
+                else resolve(resource);
+            }, asset, absolutePath);
+        });
     }
 
     _cacheKey(filePath, roomId) {

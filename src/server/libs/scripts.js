@@ -164,6 +164,14 @@ class Scripts {
             return createScript(name, mockApp);
         };
 
+        // Same for 2.x class-based scripts (`class X extends pc.Script` +
+        // pc.registerScript). Without an app argument the engine falls back to
+        // AppBase.getApplication(), i.e. whichever room was created last.
+        const registerScript = pc.registerScript;
+        pc.registerScript = function(script, name) {
+            return registerScript(script, name, mockApp);
+        };
+
         pc.ScriptAttributes.prototype.add = function add(name, args) {
             if (this.index[name]) {
                 return;
@@ -182,8 +190,9 @@ class Scripts {
                     const old = this.__attributes[name];
                     let oldCopy = old;
 
-                    if (old && args.type !== 'json' && old.clone) {
-                        if (this._callbacks[evt] || this._callbacks[evtName]) {
+                    if (old && args.type !== 'json' && args.type !== 'entity' && old.clone) {
+                        // 2.x EventHandler keeps _callbacks in a Map; use hasEvent
+                        if (this.hasEvent(evt) || this.hasEvent(evtName)) {
                             oldCopy = old.clone();
                         }
                     }

@@ -148,10 +148,15 @@ export default class Room extends pc.EventHandler {
         const canvas = new HTMLCanvasElement(100, 100);
         canvas.id = this.id;
 
-        const app = new pc.Application(canvas);
+        // PlayCanvas 2.x requires WebGL2 for WebglGraphicsDevice, which the
+        // canvas mock can't provide. The server never renders, so use the
+        // engine's NullGraphicsDevice instead.
+        const app = new pc.Application(canvas, {
+            graphicsDevice: new pc.NullGraphicsDevice(canvas)
+        });
         // disable render
         app.autoRender = false;
-        // trigger libraries loaded
+        // trigger libraries loaded (rigidbody system picks up global Ammo)
         app.onLibrariesLoaded();
         // update script registry to a global one
         app.scripts = scripts.registry;

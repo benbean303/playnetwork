@@ -36,14 +36,31 @@ class Templates {
             });
         }
 
-        pc.ComponentSystem.prototype.addComponent = function addComponent(entity, data) {
+        // PlayCanvas 2.x keys AssetRegistry by `asset.id` in a Map and looks up
+        // with Number(id). PlayNetwork assigns ids straight from the JSON files
+        // (strings), so get() would miss every template and server asset —
+        // breaking mesh colliders and asset script attributes. 1.x used a plain
+        // object, so string and number ids matched. Restore that behaviour.
+        if (!pc.AssetRegistry.prototype._pnStringIds) {
+            const get = pc.AssetRegistry.prototype.get;
+            pc.AssetRegistry.prototype.get = function(id) {
+                return get.call(this, id) ?? this._idToAsset.get(String(id));
+            };
+            pc.AssetRegistry.prototype._pnStringIds = true;
+        }
+
+        // Keep the raw component data on each component as `originalData`;
+        // entity-parser reads it back when serializing entities for clients.
+        // Mirrors the engine 2.x ComponentSystem#addComponent body, with
+        // originalData assigned before initializeComponentData runs.
+        pc.ComponentSystem.prototype.addComponent = function addComponent(entity, data = {}) {
             if (data === 0) {
                 data = {};
             }
 
             var component = new this.ComponentType(this, entity);
-            var componentData = new this.DataType();
-            this.store[entity.getGuid()] = {
+            var componentData = this.DataType ? new this.DataType() : {};
+            this.store[entity.guid] = {
                 entity,
                 data: componentData
             };
@@ -51,30 +68,21 @@ class Templates {
             component.originalData = data;
             entity[this.id] = component;
             entity.c[this.id] = component;
-            this.initializeComponentData(component, data, []);
+            this.initializeComponentData(component, data);
             this.fire('add', entity, component);
             return component;
         };
 
+        // Carry originalData over to clones (template instantiation clones
+        // the parsed template root). Wraps the engine method; the recursive
+        // child calls go back through this patched prototype method.
+        const cloneRecursively = pc.Entity.prototype._cloneRecursively;
         pc.Entity.prototype._cloneRecursively = function _cloneRecursively(duplicatedIdsMap) {
-            var clone = new pc.Entity('clone', this._app);
-
-            pc.GraphNode.prototype._cloneInternal.call(this, clone);
+            var clone = cloneRecursively.call(this, duplicatedIdsMap);
 
             for (var type in this.c) {
-                var component = this.c[type];
-                component.system.cloneComponent(this, clone);
-                clone[type].originalData = component.originalData;
-            }
-
-            for (var i = 0; i < this._children.length; i++) {
-                var oldChild = this._children[i];
-
-                if (oldChild instanceof pc.Entity) {
-                    var newChild = oldChild._cloneRecursively(duplicatedIdsMap);
-
-                    clone.addChild(newChild);
-                    duplicatedIdsMap[oldChild.getGuid()] = newChild;
+                if (clone.c[type]) {
+                    clone.c[type].originalData = this.c[type].originalData;
                 }
             }
 

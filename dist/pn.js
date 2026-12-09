@@ -275,8 +275,10 @@ class InterpolateValue {
           this.value.lerp(this.from, to, lerp);
         }
       }
+    } else if (lerp === 1) {
+      this.value = to;
     } else {
-      this.value = this.from * lerp + this.value * (1 - lerp);
+      this.value = this.from + (to - this.from) * lerp;
     }
     if (this.setter) {
       this.setter(this.value);
