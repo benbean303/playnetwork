@@ -1,7 +1,9 @@
-import './network-entities/network-entities.js';
-import './user.js';
-import './room.js';
-import './levels.js';
+// classes are imported, not shared as globals: the bundler renames clashing top-level names, which broke the bundle
+// with rollup 4+. The bundle (dist/pn.js) still declares each class at the top level, so InterpolateValue stays a
+// global for dist/network-entity.js.
+import { User } from './user.js';
+import { Room } from './room.js';
+import { Levels } from './levels.js';
 import './interpolation.js';
 
 /**

@@ -20,7 +20,7 @@ export default class NetworkEntities extends pc.EventHandler {
 
             const id = `${pn.id}-${this.app.room.id}-${this.nextEntityId}`;
             this.nextEntityId++;
-            
+
             e.networkEntity.id = id;
             pn.redis.HSET('_route:networkEntity', id, pn.id);
 

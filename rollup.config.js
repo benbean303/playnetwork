@@ -1,5 +1,4 @@
 import { babel } from '@rollup/plugin-babel';
-import replace from '@rollup/plugin-replace';
 
 const config = [{
     input: 'src/client/index.js',
@@ -15,10 +14,6 @@ const config = [{
             comments: false,
             compact: false,
             minified: false
-        }),
-        replace({
-            preventAssignment: true,
-            $1: ''
         })
     ]
 }, {

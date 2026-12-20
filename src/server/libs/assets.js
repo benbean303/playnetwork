@@ -30,7 +30,7 @@ async function _loadAssetById(id, token) {
             });
         });
     });
-};
+}
 
 export async function downloadAsset(saveTo, id, token) {
     if (!token) {
@@ -45,7 +45,7 @@ export async function downloadAsset(saveTo, id, token) {
     await fs.writeFile(saveTo, asset);
 
     return true;
-};
+}
 
 export async function updateAssets(directory, token) {
     if (!token) {
@@ -70,4 +70,4 @@ export async function updateAssets(directory, token) {
     }
 
     return true;
-};
+}

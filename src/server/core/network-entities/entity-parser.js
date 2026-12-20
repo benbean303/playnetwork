@@ -87,8 +87,21 @@ const valueToRaw = {
     },
     originalData: (_, component, fieldName) => {
         return component.originalData[fieldName];
+    },
+    // live engine objects (textures, meshes, materials): never sent, their asset ids are
+    none: () => null,
+    // the editor's data form of a custom AABB (render, model)
+    aabbCenter: (_, component) => {
+        return component.customAabb ? valueToRaw.vec3(component.customAabb.center) : null;
+    },
+    aabbHalfExtents: (_, component) => {
+        return component.customAabb ? valueToRaw.vec3(component.customAabb.halfExtents) : null;
     }
 };
+
+// Every field is one the engine reads back when a client builds the entity (PlayCanvas 2.25: each component system's
+// initializeComponentData). A field missing here arrives at its default; a vector or colour sent without its converter
+// arrives as an object the engine can't read. Recheck after an engine upgrade.
 
 const componentsSchema = {
     camera: {
@@ -104,7 +117,26 @@ const componentsSchema = {
         nearClip: null,
         priority: null,
         rect: valueToRaw.vec4,
-        layers: valueToRaw.arrayClone
+        layers: valueToRaw.arrayClone,
+        aspectRatio: null,
+        aspectRatioMode: null,
+        clearDepth: null,
+        clearStencilBuffer: null,
+        cullFaces: null,
+        flipFaces: null,
+        horizontalFov: null,
+        reverseZ: null,
+        projectionOffset: valueToRaw.vec2,
+        scissorRect: valueToRaw.vec4,
+        renderSceneColorMap: null,
+        renderSceneDepthMap: null,
+        sceneColorMapMipmaps: null,
+        sceneColorMapMipmapFilter: null,
+        aperture: null,
+        shutter: null,
+        sensitivity: null,
+        gammaCorrection: null,
+        toneMapping: null
     },
     collision: {
         enabled: null,
@@ -121,6 +153,8 @@ const componentsSchema = {
         // the w component, leaving the client with an invalid quaternion —
         // ragdoll limb capsules end up unrotated when spawned via PlayNetwork.
         angularOffset: valueToRaw.vec4,
+        convexHull: null,
+        checkVertexDuplicates: null
     },
     screen: {
         enabled: null,
@@ -128,7 +162,8 @@ const componentsSchema = {
         scaleMode: null,
         scaleBlend: null,
         resolution: valueToRaw.vec2,
-        referenceResolution: valueToRaw.vec2
+        referenceResolution: valueToRaw.vec2,
+        priority: null
     },
     layoutchild: {
         enabled: null,
@@ -197,7 +232,10 @@ const componentsSchema = {
         shadowOffset: valueToRaw.vec2,
         enableMarkup: null,
         key: null,
-        text: null
+        text: null,
+        fitMode: null,
+        letterSpacing: null,
+        justify: null
     },
     sprite: {
         enabled: null,
@@ -232,10 +270,7 @@ const componentsSchema = {
         pressedSpriteAsset: valueToRaw.asset,
         pressedSpriteFrame: null,
         inactiveSpriteAsset: valueToRaw.asset,
-        inactiveSpriteFrame: null,
-        hoverTextureAsset: valueToRaw.asset,
-        pressedTextureAsset: valueToRaw.asset,
-        inactiveTextureAsset: valueToRaw.asset
+        inactiveSpriteFrame: null
     },
     scrollview: {
         enabled: null,
@@ -245,7 +280,8 @@ const componentsSchema = {
         bounceAmount: null,
         friction: null,
         useMouseWheel: null,
-        mouseWheelSensitivity: null,
+        mouseWheelSensitivity: valueToRaw.vec2,
+        dragThreshold: null,
         horizontalScrollbarVisibility: null,
         verticalScrollbarVisibility: null,
         viewportEntity: valueToRaw.entity,
@@ -272,7 +308,8 @@ const componentsSchema = {
         restitution: null,
         type: null,
         group: null,
-        mask: null
+        mask: null,
+        gravityScale: null
     },
     render: {
         enabled: null,
@@ -291,7 +328,10 @@ const componentsSchema = {
         layers: valueToRaw.arrayClone,
         isStatic: null,
         batchGroupId: null,
-        rootBone: valueToRaw.entity
+        rootBone: valueToRaw.entity,
+        shadowCascadeMask: null,
+        aabbCenter: valueToRaw.aabbCenter,
+        aabbHalfExtents: valueToRaw.aabbHalfExtents
     },
     model: {
         enabled: null,
@@ -305,12 +345,17 @@ const componentsSchema = {
         lightmapSizeMultiplier: null,
         isStatic: null,
         layers: valueToRaw.arrayClone,
-        batchGroupId: null
+        batchGroupId: null,
+        aabbCenter: valueToRaw.aabbCenter,
+        aabbHalfExtents: valueToRaw.aabbHalfExtents
     },
     anim: {
+        enabled: null,
         activate: null,
         animationAssets: valueToRaw.originalData,
-        masks: valueToRaw.originalData,
+        normalizeWeights: null,
+        evaluationInterval: null,
+        offscreenUpdate: null,
         layerIndices: null,
         parameters: null,
         playing: null,
@@ -324,7 +369,6 @@ const componentsSchema = {
         enabled: null
     },
     sound: {
-        data: null,
         distanceModel: null,
         enabled: null,
         maxDistance: null,
@@ -369,7 +413,19 @@ const componentsSchema = {
         cookieOffset: valueToRaw.vec2,
         layers: valueToRaw.arrayClone,
         numCascades: null,
-        cascadeDistribution: null
+        cascadeDistribution: null,
+        luminance: null,
+        affectSpecularity: null,
+        shadowIntensity: null,
+        cascadeBlend: null,
+        bakeNumSamples: null,
+        bakeArea: null,
+        mask: null,
+        penumbraSize: null,
+        penumbraFalloff: null,
+        shadowSamples: null,
+        shadowBlockerSamples: null,
+        volumetricScattering: null
     },
     particlesystem: {
         numParticles: null,
@@ -387,25 +443,26 @@ const componentsSchema = {
         wrapBounds: valueToRaw.vec3,
         localSpace: null,
         screenSpace: null,
-        colorMap: null,
+        colorMap: valueToRaw.none,
         colorMapAsset: valueToRaw.asset,
-        normalMap: null,
+        normalMap: valueToRaw.none,
         normalMapAsset: valueToRaw.asset,
         loop: null,
         preWarm: null,
         sort: null,
-        mode: null,
-        scene: null,
         lighting: null,
         halfLambert: null,
-        intensity: 1,
-        stretch: 0.0,
-        alignToMotion: false,
-        depthSoftening: 0,
+        intensity: null,
+        stretch: null,
+        alignToMotion: null,
+        depthSoftening: null,
         meshAsset: valueToRaw.asset,
-        mesh: null,
-        depthWrite: false,
-        noFog: false,
+        mesh: valueToRaw.none,
+        renderAsset: valueToRaw.asset,
+        depthWrite: null,
+        useFog: null,
+        useTonemap: null,
+        wrap: null,
         orientation: null,
         particleNormal: valueToRaw.vec3,
         animTilesX: null,
@@ -433,9 +490,12 @@ const componentsSchema = {
         radialSpeedGraph2: valueToRaw.curve,
         blendType: null,
         enabled: null,
-        paused: null,
         autoPlay: null,
-        layers: null
+        layers: valueToRaw.arrayClone
+    },
+    zone: {
+        enabled: null,
+        size: valueToRaw.vec3
     },
     script: {
         enabled: null,
@@ -552,6 +612,6 @@ function entityToData(entity) {
         scale: valueToRaw.vec3(scale),
         children
     };
-};
+}
 
 export default entityToData;

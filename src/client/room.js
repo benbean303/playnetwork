@@ -1,3 +1,6 @@
+import { NetworkEntities } from './network-entities/network-entities.js';
+import { User } from './user.js';
+
 /**
  * @class Room
  * @classdesc Room to which {@link User} has joined.
@@ -32,7 +35,7 @@
  * @param {null|object|array|string|number|boolean} [data] Message data.
  */
 
-class Room extends pc.EventHandler {
+export class Room extends pc.EventHandler {
     constructor(id, tickrate, users) {
         super();
 

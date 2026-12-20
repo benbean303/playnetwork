@@ -19,7 +19,7 @@
  * @param {object|array|string|number|boolean} [data] Message data.
  */
 
-class User extends pc.EventHandler {
+export class User extends pc.EventHandler {
     constructor(id, mine) {
         super();
 

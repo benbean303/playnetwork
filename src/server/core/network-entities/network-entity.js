@@ -176,7 +176,14 @@ NetworkEntity.prototype.getState = function(force) {
                     value = rule();
                 } else if (typeof (node[part]) === 'object' && node[part]) {
                     const parser = parsers.get(node[part].constructor);
-                    if (!parser) continue;
+                    if (!parser) {
+                        // a type with no parser can't be sent: say so once instead of dropping it silently
+                        if (!this.invalidPaths.has(path)) {
+                            console.warn(`Network entity "${this.entity.name}", id: ${this.id}. Property path "${path}" has an unsupported type (${node[part].constructor?.name}); it is not synced. Add a parser or a rule.`);
+                            this.invalidPaths.add(path);
+                        }
+                        continue;
+                    }
                     value = parser(node[part]);
                 } else {
                     value = node[part];

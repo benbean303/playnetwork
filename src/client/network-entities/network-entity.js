@@ -332,8 +332,16 @@ NetworkEntity.prototype.setState = function(state) {
                         }
                     } else if (node[part].constructor === Object) {
                         node[part] = stateNode[part];
+                    } else if (Array.isArray(node[part])) {
+                        // re-assigned, not filled in place, so component setters (layers) run
+                        node[part] = stateNode[part].slice();
                     } else {
-                        // unknown property type, cannot set
+                        // unknown property type, cannot set: say so once
+                        this._unsupported = this._unsupported || new Set();
+                        if (!this._unsupported.has(path)) {
+                            this._unsupported.add(path);
+                            console.warn('Network entity "' + this.entity.name + '": property "' + path + '" has an unsupported type (' + (node[part].constructor && node[part].constructor.name) + '); it is not synced.');
+                        }
                         continue;
                     }
                 } else {

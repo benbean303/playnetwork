@@ -1,4 +1,4 @@
- class NetworkEntities {
+ export class NetworkEntities {
     constructor() {
         this._index = new Map();
     }

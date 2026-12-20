@@ -1,5 +1,10 @@
 import sysPath from 'path';
-import { BACK_SLASH_RE, DOUBLE_SLASH_RE, SLASH, SLASH_SLASH } from 'chokidar/lib/constants.js';
+
+// chokidar's own path constants (its lib/constants.js until 3.x; no longer exported from 4.0)
+const BACK_SLASH_RE = /\\/g;
+const DOUBLE_SLASH_RE = /\/\//;
+const SLASH = '/';
+const SLASH_SLASH = '//';
 
 const DEFAULT_ROUND_PRECISION = 3;
 

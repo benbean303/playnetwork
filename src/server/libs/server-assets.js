@@ -163,5 +163,3 @@ class ServerAssets {
 }
 
 export default new ServerAssets();
-
-

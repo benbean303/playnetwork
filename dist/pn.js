@@ -1,3 +1,18 @@
+class User extends pc.EventHandler {
+  constructor(id, mine) {
+    super();
+    this.id = id;
+    this.mine = mine;
+  }
+  send(name, data, callback) {
+    pn._send(name, data, 'user', this.id, callback);
+  }
+  destroy() {
+    this.fire('destroy');
+    this.off();
+  }
+}
+
 class NetworkEntities {
   constructor() {
     this._index = new Map();
@@ -14,21 +29,6 @@ class NetworkEntities {
     networkEntity.entity.once('destroy', () => {
       this._index.delete(networkEntity.id);
     });
-  }
-}
-
-class User extends pc.EventHandler {
-  constructor(id, mine) {
-    super();
-    this.id = id;
-    this.mine = mine;
-  }
-  send(name, data, callback) {
-    pn._send(name, data, 'user', this.id, callback);
-  }
-  destroy() {
-    this.fire('destroy');
-    this.off();
   }
 }
 

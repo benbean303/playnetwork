@@ -3,7 +3,7 @@
  * @classdesc Interface that allows to save hierarchy data to a server.
  */
 
-class Levels {
+export class Levels {
     constructor() {
         if (pc.Entity.prototype.hasOwnProperty('room')) return this;
 

@@ -154,7 +154,7 @@ class PlayNetwork extends pc.EventHandler {
                     if (!e.msg.userId) {
                         socket.send(JSON.stringify(msg));
                         return;
-                    };
+                    }
 
                     this.users.get(e.msg.userId).then(u => {
                         if (!u.serverId) {
@@ -214,12 +214,16 @@ class PlayNetwork extends pc.EventHandler {
     async connectRedis(url) {
         this.redis = createClient({ url });
         this.redisSubscriber = this.redis.duplicate();
+        // node-redis emits 'error' on every failed (re)connect: without a listener that is an unhandled error that
+        // ends the connection for good. Log it; the client reconnects by itself.
+        this.redis.on('error', (err) => console.error('[redis]', err.message || err));
+        this.redisSubscriber.on('error', (err) => console.error('[redis subscriber]', err.message || err));
 
         try {
             await this.redis.connect();
             await this.redisSubscriber.connect();
         } catch (err) {
-            throw new Error(`Failed to connect to Redis at ${url}, ${err.code}. Ensure it is installed and/or is reachable across the network.`);
+            throw new Error(`Failed to connect to Redis at ${url}, ${err.code || err.message}. Ensure it is installed and/or is reachable across the network.`);
         }
 
         this.redisSubscriber.SUBSCRIBE('_destroy:user', async (id) => {
@@ -243,7 +247,7 @@ class PlayNetwork extends pc.EventHandler {
         const start = Date.now();
         if (await downloadAsset(saveTo, id, token)) {
             console.info(`Asset downloaded ${id} in ${Date.now() - start} ms`);
-        };
+        }
     }
 
     async updateAssets(directory, token) {
@@ -287,7 +291,7 @@ class PlayNetwork extends pc.EventHandler {
                 server.send(msg.name, msg.data, msg.scope?.type, msg.scope?.id, sender.id, callback);
             });
             return;
-        };
+        }
 
         target.fire(msg.name, sender, msg.data, callback);
     }

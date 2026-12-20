@@ -40,7 +40,7 @@ function processStack(stack) {
     });
 
     return lines.join('\n');
-};
+}
 
 const consoleLog = console.log;
 const consoleInfo = console.info;

@@ -72,7 +72,7 @@ export default class User extends pc.EventHandler {
                 server.send('_room:join', roomId, null, null, this.id);
             });
             return null;
-        };
+        }
 
         if (this.room) {
             if (this.room.id === roomId) return new Error('Already in this room');
