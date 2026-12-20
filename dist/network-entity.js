@@ -55,9 +55,13 @@ NetworkEntity.attributes.add('properties', {
 });
 NetworkEntity.prototype.initialize = function () {
   this.entity.networkEntity = this;
+  this.interpolations = new Map();
+
+  // a scene can hold network entities outside a room (offline play, a level loaded on its own): stay inert there
+  this._offline = typeof pn === 'undefined' || !pn.room;
+  if (this._offline) return;
   this.user = pn.room.users.get(this.owner);
   this.mine = this.user?.mine;
-  this.interpolations = new Map();
   this._pathParts = {};
   this.tmpObjects = new Map();
   this.tmpObjects.set(pc.Vec2, new pc.Vec2());
@@ -219,6 +223,7 @@ NetworkEntity.prototype.initialize = function () {
   this.entity.room.fire('_networkEntities:add', this);
 };
 NetworkEntity.prototype.postInitialize = function () {
+  if (this._offline) return;
   for (let i = 0; i < this.properties.length; i++) {
     if (!this.properties[i].interpolate) continue;
     const path = this.properties[i].path;
